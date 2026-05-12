@@ -742,11 +742,19 @@ function updateUI() {
 
 // ===== INPUT =====
 document.addEventListener('keydown', e => {
-  game.keys[e.key.toLowerCase()] = true;
-  if (e.key === ' ') e.preventDefault();
+  const key = e.key;
+  game.keys[key] = true;
+  game.keys[key.toLowerCase()] = true;
+  // Prevent default for game keys to avoid scrolling
+  if (['w','W','a','A','s','S','d','D',' ','j','J',
+      'ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(key)) {
+    e.preventDefault();
+  }
 });
 document.addEventListener('keyup', e => {
-  game.keys[e.key.toLowerCase()] = false;
+  const key = e.key;
+  game.keys[key] = false;
+  game.keys[key.toLowerCase()] = false;
 });
 
 // ===== RESTART =====
