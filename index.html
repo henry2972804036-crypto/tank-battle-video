@@ -268,7 +268,7 @@ function rectCollide(a, b) {
          a.y < b.y + b.h && a.y + a.h > b.y;
 }
 
-function isWalkable(x, y, w, h, ignoreTanks) {
+function isWalkable(x, y, w, h, ignoreTanks, excludeTank) {
   // Map collision
   const left = Math.floor(x / TILE);
   const right = Math.floor((x + w - 1) / TILE);
@@ -287,13 +287,12 @@ function isWalkable(x, y, w, h, ignoreTanks) {
   if (game.base && game.base.alive && rectCollide({x,y,w,h},
     {x:game.base.x, y:game.base.y, w:game.base.w, h:game.base.h})) return false;
 
-  // Tank collision
+  // Tank collision (exclude the moving tank itself by reference)
   if (ignoreTanks) return true;
   const allTanks = [game.player, ...game.enemies].filter(t => t && t.alive);
-  const selfIdx = allTanks.findIndex(t => Math.abs(t.x - x) < 1 && Math.abs(t.y - y) < 1);
-  for (let i = 0; i < allTanks.length; i++) {
-    if (i === selfIdx) continue;
-    if (rectCollide({x,y,w,h}, {x:allTanks[i].x, y:allTanks[i].y, w:allTanks[i].w, h:allTanks[i].h})) return false;
+  for (const t of allTanks) {
+    if (t === excludeTank) continue;
+    if (rectCollide({x,y,w,h}, {x:t.x, y:t.y, w:t.w, h:t.h})) return false;
   }
   return true;
 }
@@ -307,7 +306,7 @@ function tryMove(tank, dx, dy) {
   const clampedY = Math.max(TILE, Math.min(ny, TILE * (ROWS - 1) - tank.h));
   // Stay within play area
   if (clampedX !== nx || clampedY !== ny) return;
-  if (isWalkable(nx, ny, tank.w, tank.h, false)) {
+  if (isWalkable(nx, ny, tank.w, tank.h, false, tank)) {
     tank.x = nx;
     tank.y = ny;
   }
@@ -728,8 +727,12 @@ function draw() {
 }
 
 function gameLoop() {
-  update();
-  draw();
+  try {
+    update();
+    draw();
+  } catch (e) {
+    console.error(e);
+  }
   requestAnimationFrame(gameLoop);
 }
 
